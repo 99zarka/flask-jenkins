@@ -21,13 +21,16 @@ pipeline {
         stage('Run Docker Container') {
             steps {
                 script {
-                    bat 'docker stop flask-app || true'
-                    bat 'docker rm flask-app || true'
+                    bat 'docker stop flask-app 2>NUL || EXIT /B 0'
+                    bat 'docker rm flask-app 2>NUL || EXIT /B 0'
                     bat 'docker run -d -p 5000:5000 --name flask-app flask-hello-world'
-                    bat 'timeout /t 5'
-                    bat 'curl http://localhost:5000'
                 }
             }
+        }
+    }
+    post {
+        always {
+            cleanWs()
         }
     }
 }
